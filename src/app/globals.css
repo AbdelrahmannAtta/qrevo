@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --breakpoint-xs: 24rem;
+}
+
+:root {
+  --brand-primary: #C2512D;
+  --brand-primary-hover: #A64020;
+  --brand-primary-soft: #FDF1EC;
+  --brand-on-primary: #FFFFFF;
+  --brand-secondary: #2D6A4F;
+  --brand-accent: #D97706;
+  --brand-bg: #FAF8F5;
+  --brand-surface: #FFFFFF;
+  --brand-surface-soft: #F3EFE9;
+  --brand-text: #1B1612;
+  --brand-text-muted: #6C5F54;
+  --brand-text-subtle: #9A8D80;
+  --brand-border: #E8E0D4;
+  --brand-border-strong: #D6C9B8;
+  --brand-success: #15803D;
+  --brand-success-soft: #ECFDF5;
+  --brand-warning: #D97706;
+  --brand-warning-soft: #FFFBEB;
+  --brand-error: #DC2626;
+  --brand-error-soft: #FEF2F2;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--brand-bg);
+    color: var(--brand-text);
+    font-family: var(--font-cairo), var(--font-jakarta), system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
