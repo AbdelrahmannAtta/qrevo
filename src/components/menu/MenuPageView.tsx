@@ -1,9 +1,10 @@
+
 'use client';
 
 import * as React from 'react';
 import Image from 'next/image';
 import { SearchX, UtensilsCrossed } from 'lucide-react';
-import type { Product, Restaurant } from '@/types';
+import type { Product, Restaurant, Table } from '@/types';
 import { useMenuQuery } from '@/hooks/useMenuQuery';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { getDictionary, tText } from '@/lib/i18n';
@@ -20,9 +21,10 @@ import { LoyaltySummary } from '@/components/loyalty/LoyaltySummary';
 
 interface MenuPageViewProps {
   restaurant: Restaurant;
+  table: Table | null;
 }
 
-export function MenuPageView({ restaurant }: MenuPageViewProps) {
+export function MenuPageView({ restaurant, table }: MenuPageViewProps) {
   const locale = useLanguageStore((s) => s.locale);
   const dict = getDictionary(locale);
 
@@ -70,6 +72,7 @@ export function MenuPageView({ restaurant }: MenuPageViewProps) {
       <div className="space-y-6">
         <RestaurantHeroInfo
           restaurant={restaurant}
+          table={table}
         />
         <MenuSkeletonGrid />
       </div>
@@ -94,6 +97,7 @@ export function MenuPageView({ restaurant }: MenuPageViewProps) {
     <div className="space-y-7 sm:space-y-9">
       <RestaurantHeroInfo
         restaurant={restaurant}
+        table={table}
       />
 
       {restaurant.loyaltyEnabled && <LoyaltySummary restaurant={restaurant} />}
