@@ -1,124 +1,84 @@
 'use client';
 
 import Image from 'next/image';
-import { Clock, MapPin, Phone, Star } from 'lucide-react';
-import type { Branch, Restaurant, Table } from '@/types';
+import { Utensils } from 'lucide-react';
+import type { Restaurant, Table } from '@/types';
 import { useLanguageStore } from '@/store/useLanguageStore';
-import { getDictionary, tText } from '@/lib/i18n';
-import { Badge } from '@/components/ui/Badge';
+import { tText } from '@/lib/i18n';
+import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
+import { ThemeSwitcher } from '@/components/layout/ThemeSwitcher';
 
 interface RestaurantHeroInfoProps {
   restaurant: Restaurant;
-  branch: Branch;
   table: Table | null;
 }
 
-export function RestaurantHeroInfo({
-  restaurant,
-  branch,
-  table,
-}: RestaurantHeroInfoProps) {
+export function RestaurantHeroInfo({ restaurant, table }: RestaurantHeroInfoProps) {
   const locale = useLanguageStore((s) => s.locale);
-  const dict = getDictionary(locale);
-
-  const statusTone =
-    restaurant.status === 'open'
-      ? 'success'
-      : restaurant.status === 'busy'
-        ? 'warning'
-        : 'error';
-
-  const statusLabel =
-    restaurant.status === 'open'
-      ? dict.header.statusOpen
-      : restaurant.status === 'busy'
-        ? dict.header.statusBusy
-        : restaurant.status === 'temporarily_closed'
-          ? dict.header.statusTempClosed
-          : dict.header.statusClosed;
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-sm">
-      <div className="relative h-40 sm:h-52 w-full overflow-hidden">
+    <header className="space-y-3 sm:space-y-4">
+      <div className="relative h-[22rem] overflow-hidden rounded-xl border border-white/10 bg-[var(--brand-surface-soft)] sm:h-[28rem]">
         <Image
           src={restaurant.coverUrl}
           alt={tText(restaurant.name, locale)}
           fill
           preload
-          sizes="(max-width: 768px) 100vw, 1200px"
+          sizes="(max-width: 768px) 100vw, 1280px"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
-        <div className="absolute top-3 start-3 end-3 flex items-center justify-between gap-2">
-          <Badge tone={statusTone} className="shadow-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-current" />
-            {statusLabel}
-          </Badge>
-          {table && (
-            <Badge
-              tone="neutral"
-              className="bg-white/95 text-[#1B1612] border-0 shadow-sm font-mono-num"
-            >
-              {dict.header.tableLabel} #{table.number} • {tText(table.zone, locale)}
-            </Badge>
-          )}
-        </div>
-        <div className="absolute bottom-3 start-4 end-4 flex items-end gap-3 text-white">
-          <div className="relative h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-2xl border-2 border-white/90 shadow-md">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-black/45" />
+        <div className="absolute inset-x-3 top-3 grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:inset-x-5 sm:top-5">
+          <div className="flex items-center gap-1.5">
+            <ThemeSwitcher className="!h-9 !w-9 !border-white/20 !bg-black/40 !text-white backdrop-blur-md hover:!bg-black/65" />
+            <LanguageSwitcher className="!min-h-9 !border-white/20 !bg-black/40 !px-2 !text-white backdrop-blur-md hover:!bg-black/65" />
+          </div>
+          <div className="flex min-w-0 flex-col items-center text-center text-white">
+            <div className="relative h-10 w-10 overflow-hidden rounded-full border border-[var(--brand-primary)]/80 shadow-lg sm:h-12 sm:w-12">
             <Image
               src={restaurant.logoUrl}
               alt={tText(restaurant.name, locale)}
               fill
-              sizes="64px"
+              sizes="48px"
               className="object-cover"
             />
           </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-xl sm:text-2xl font-extrabold truncate">
+            <span className="mt-1 max-w-32 truncate text-[10px] font-bold uppercase tracking-[0.12em] sm:text-xs">
               {tText(restaurant.name, locale)}
-            </h1>
-            <p className="text-xs sm:text-sm text-white/85 truncate">
-              {tText(restaurant.cuisine, locale)}
-            </p>
+            </span>
           </div>
-          <div className="hidden sm:flex items-center gap-1 rounded-xl bg-black/45 backdrop-blur-sm px-2.5 py-1 text-xs font-semibold">
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-            <span className="font-mono-num">{restaurant.rating}</span>
-            <span className="text-white/75">({restaurant.reviewCount})</span>
+          <div className="justify-self-end">
+            {table && (
+              <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-2.5 text-[10px] font-medium text-white backdrop-blur-md sm:px-3 sm:text-xs">
+                <Utensils className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
+                {locale === 'ar' ? 'طاولة' : 'Table'} {table.number}
+              </span>
+            )}
           </div>
+        </div>
+        <div className="absolute inset-x-4 bottom-5 text-white sm:inset-x-7 sm:bottom-8">
+          <p className="text-xs font-medium text-white/75 sm:text-sm">
+            {locale === 'ar' ? 'أهلًا بكم في' : 'Welcome to'}
+          </p>
+          <h1 className="mt-0.5 text-3xl font-extrabold leading-tight sm:text-5xl">
+            {tText(restaurant.name, locale)}
+          </h1>
+          <p className="mt-1 max-w-xl text-xs text-white/75 sm:text-sm">
+            {tText(restaurant.tagline, locale)}
+          </p>
         </div>
       </div>
 
-      <div className="p-4 sm:p-5 space-y-3">
-        <p className="text-xs sm:text-sm text-[var(--brand-text-muted)] leading-relaxed">
+      <div className="flex flex-col justify-between gap-2 px-1 sm:flex-row sm:items-start">
+        <p className="max-w-3xl text-xs leading-5 text-[var(--brand-text-muted)] sm:text-sm sm:leading-6">
           {tText(restaurant.description, locale)}
         </p>
-
         {restaurant.statusMessage && (
-          <div className="rounded-xl bg-[var(--brand-warning-soft)] px-3.5 py-2 text-xs font-medium text-[var(--brand-warning)]">
+          <p className="text-[11px] text-[var(--brand-text-subtle)] sm:max-w-xs sm:text-end">
             {tText(restaurant.statusMessage, locale)}
-          </div>
+          </p>
         )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs text-[var(--brand-text-muted)]">
-          <div className="flex items-center gap-2 rounded-xl bg-[var(--brand-surface-soft)] px-3 py-2">
-            <MapPin className="h-4 w-4 shrink-0 text-[var(--brand-primary)]" />
-            <span className="truncate">
-              {tText(branch.name, locale)} — {tText(branch.address, locale)}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 rounded-xl bg-[var(--brand-surface-soft)] px-3 py-2">
-            <Clock className="h-4 w-4 shrink-0 text-[var(--brand-primary)]" />
-            <span className="truncate">{tText(branch.openingHours, locale)}</span>
-          </div>
-          <div className="flex items-center gap-2 rounded-xl bg-[var(--brand-surface-soft)] px-3 py-2">
-            <Phone className="h-4 w-4 shrink-0 text-[var(--brand-primary)]" />
-            <span dir="ltr" className="font-mono-num truncate">
-              {branch.phone}
-            </span>
-          </div>
-        </div>
       </div>
-    </section>
+    </header>
   );
 }

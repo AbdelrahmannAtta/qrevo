@@ -26,9 +26,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Qrevo | نظام الطلب الذكي وتجربة العملاء للمطاعم والكافيهات',
+  title: 'Qrevo | Digital Menu & Loyalty',
   description:
-    'منصة SaaS متكاملة لإدارة تجربة الطلب الرقمي في المطاعم والكافيهات عبر QR Code مع تتبع الطلب لحظيًا وبرنامج الولاء.',
+    'استكشف منيو المطعم واكتشف مكافآت الولاء في تجربة رقمية بسيطة وأنيقة.',
 };
 
 export const viewport: Viewport = {

@@ -8,13 +8,8 @@ export default function RestaurantMenuPage() {
   return (
     <React.Suspense fallback={<div className="min-h-dvh bg-[var(--brand-bg)]" />}>
       <RestaurantShell>
-        {({ restaurant, branch, table, sessionQuery }) => (
-          <MenuPageView
-            restaurant={restaurant}
-            branch={branch}
-            table={table}
-            sessionQuery={sessionQuery}
-          />
+        {({ restaurant, table }) => (
+          <MenuPageView restaurant={restaurant} table={table} />
         )}
       </RestaurantShell>
     </React.Suspense>

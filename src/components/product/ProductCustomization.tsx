@@ -245,7 +245,7 @@ export function ProductCustomization({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[var(--brand-surface-soft)]">
         <Image
           src={product.imageUrl}
@@ -281,17 +281,17 @@ export function ProductCustomization({
 
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--brand-text)]">
+          <h2 className="min-w-0 flex-1 break-words text-xl font-extrabold text-[var(--brand-text)] sm:text-2xl">
             {tText(product.name, locale)}
           </h2>
-          <div className="text-end">
+          <div className="shrink-0 text-end">
             <span className="text-lg sm:text-xl font-extrabold font-mono-num text-[var(--brand-primary)]">
               {formatCurrency(unitBasePrice, restaurant.currencySymbol, locale)}
             </span>
           </div>
         </div>
 
-        <p className="text-sm text-[var(--brand-text-muted)] leading-relaxed">
+        <p className="break-words text-sm leading-relaxed text-[var(--brand-text-muted)]">
           {tText(product.fullDescription, locale)}
         </p>
 
@@ -370,17 +370,17 @@ export function ProductCustomization({
                   disabled={!variant.isAvailable}
                   onClick={() => setSelectedVariantId(variant.id)}
                   className={cn(
-                    'flex items-center justify-between rounded-xl border p-3.5 text-start transition-all cursor-pointer min-h-12',
+                    'flex min-w-0 items-center justify-between gap-2 rounded-xl border p-3.5 text-start transition-all cursor-pointer min-h-12',
                     selected
                       ? 'border-[var(--brand-primary)] bg-[var(--brand-primary-soft)] shadow-xs'
                       : 'border-[var(--brand-border)] bg-[var(--brand-surface)] hover:bg-[var(--brand-surface-soft)]',
                     !variant.isAvailable && 'opacity-50 cursor-not-allowed'
                   )}
                 >
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
                     <span
                       className={cn(
-                        'flex h-5 w-5 items-center justify-center rounded-full border',
+                        'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border',
                         selected
                           ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white'
                           : 'border-[var(--brand-border-strong)]'
@@ -388,11 +388,11 @@ export function ProductCustomization({
                     >
                       {selected && <Check className="h-3 w-3" />}
                     </span>
-                    <span className="text-sm font-semibold">
+                    <span className="min-w-0 break-words text-sm font-semibold">
                       {tText(variant.name, locale)}
                     </span>
                   </div>
-                  <span className="text-sm font-bold font-mono-num">
+                  <span className="shrink-0 text-sm font-bold font-mono-num">
                     {formatCurrency(
                       variant.price,
                       restaurant.currencySymbol,
@@ -453,17 +453,17 @@ export function ProductCustomization({
                       )
                     }
                     className={cn(
-                      'flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-start transition-colors cursor-pointer min-h-11',
+                      'flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-start transition-colors cursor-pointer min-h-11',
                       isSelected
                         ? 'border-[var(--brand-primary)] bg-[var(--brand-primary-soft)]'
                         : 'border-[var(--brand-border)] hover:bg-[var(--brand-surface-soft)]',
                       !addon.isAvailable && 'opacity-50 cursor-not-allowed'
                     )}
                   >
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
                       <span
                         className={cn(
-                          'flex h-5 w-5 items-center justify-center border transition-colors',
+                          'flex h-5 w-5 shrink-0 items-center justify-center border transition-colors',
                           group.selectionType === 'single'
                             ? 'rounded-full'
                             : 'rounded-md',
@@ -474,11 +474,11 @@ export function ProductCustomization({
                       >
                         {isSelected && <Check className="h-3 w-3" />}
                       </span>
-                      <span className="text-sm font-medium">
+                      <span className="min-w-0 break-words text-sm font-medium">
                         {tText(addon.name, locale)}
                       </span>
                     </div>
-                    <span className="text-xs sm:text-sm font-semibold font-mono-num text-[var(--brand-text-muted)]">
+                    <span className="shrink-0 text-xs font-semibold font-mono-num text-[var(--brand-text-muted)] sm:text-sm">
                       {addon.price > 0
                         ? `+${formatCurrency(
                           addon.price,
@@ -553,6 +553,7 @@ export function ProductCustomization({
           fullWidth
           disabled={!isAvailable}
           onClick={handleSubmit}
+          className="h-auto flex-wrap whitespace-normal px-3 text-center"
         >
           <ShoppingBag className="h-4 w-4" />
           <span>

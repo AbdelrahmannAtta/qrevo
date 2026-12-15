@@ -13,7 +13,7 @@ interface FeaturedProductsProps {
   products: Product[];
   restaurant: Restaurant;
   sessionQuery: { branchId?: string; tableId?: string; token?: string };
-  onQuickSelect: (product: Product) => void;
+  onSelect: (product: Product) => void;
 }
 
 export function FeaturedProducts({
@@ -21,7 +21,7 @@ export function FeaturedProducts({
   products,
   restaurant,
   sessionQuery,
-  onQuickSelect,
+  onSelect,
 }: FeaturedProductsProps) {
   const locale = useLanguageStore((s) => s.locale);
   const dict = getDictionary(locale);
@@ -94,8 +94,7 @@ export function FeaturedProducts({
             <ProductCard
               product={product}
               restaurant={restaurant}
-              sessionQuery={sessionQuery}
-              onQuickSelect={onQuickSelect}
+              onSelect={onSelect}
             />
           </div>
         ))}

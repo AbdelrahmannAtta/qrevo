@@ -1,60 +1,44 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import { SearchX, UtensilsCrossed } from 'lucide-react';
-import type { Branch, Product, Restaurant, Table } from '@/types';
+import type { Product, Restaurant } from '@/types';
 import { useMenuQuery } from '@/hooks/useMenuQuery';
 import { useLanguageStore } from '@/store/useLanguageStore';
-import { useCartStore } from '@/store/useCartStore';
-import { useToastStore } from '@/store/useToastStore';
 import { getDictionary, tText } from '@/lib/i18n';
-import { Button } from '@/components/ui/Button';
+import { formatCurrency } from '@/lib/utils';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { MenuSkeletonGrid } from '@/components/ui/Skeleton';
+import { Modal } from '@/components/ui/Modal';
 import { RestaurantHeroInfo } from './RestaurantHeroInfo';
 import { SearchBar } from './SearchBar';
 import { CategoryNavigation } from './CategoryNavigation';
-import { FeaturedProducts } from './FeaturedProducts';
-import { OffersCarousel } from './OffersCarousel';
 import { ProductGrid } from './ProductGrid';
-import { ProductDetailsModal } from '@/components/product/ProductDetailsModal';
+import { LoyaltySummary } from '@/components/loyalty/LoyaltySummary';
 
 interface MenuPageViewProps {
   restaurant: Restaurant;
-  branch: Branch;
-  table: Table | null;
-  sessionQuery: { branchId?: string; tableId?: string; token?: string };
 }
 
-const PAGE_SIZE = 6;
-
-export function MenuPageView({
-  restaurant,
-  branch,
-  table,
-  sessionQuery,
-}: MenuPageViewProps) {
+export function MenuPageView({ restaurant }: MenuPageViewProps) {
   const locale = useLanguageStore((s) => s.locale);
   const dict = getDictionary(locale);
-  const pushToast = useToastStore((s) => s.pushToast);
-  const addItem = useCartStore((s) => s.addItem);
 
   const { data: menu, isLoading, isError, refetch } = useMenuQuery(restaurant.id);
 
   const [searchQuery, setSearchQuery] = React.useState('');
   const [activeCategoryId, setActiveCategoryId] = React.useState('all');
-  const [visibleCount, setVisibleCount] = React.useState(PAGE_SIZE);
   const [modalProduct, setModalProduct] = React.useState<Product | null>(null);
 
   const handleSearchChange = (q: string) => {
     setSearchQuery(q);
-    setVisibleCount(PAGE_SIZE);
+    if (q.trim()) setActiveCategoryId('all');
   };
 
   const handleCategorySelect = (catId: string) => {
     setActiveCategoryId(catId);
-    setVisibleCount(PAGE_SIZE);
   };
 
   const filteredProducts = React.useMemo(() => {
@@ -81,57 +65,11 @@ export function MenuPageView({
     });
   }, [menu, activeCategoryId, searchQuery]);
 
-  const paginatedProducts = React.useMemo(
-    () => filteredProducts.slice(0, visibleCount),
-    [filteredProducts, visibleCount]
-  );
-
-  const handleQuickSelect = (product: Product) => {
-    if (product.availability !== 'available') return;
-    const hasOptions =
-      product.variants.length > 0 || product.addonGroups.length > 0;
-    if (hasOptions) {
-      setModalProduct(product);
-      return;
-    }
-
-    const effectivePrice = product.discountPrice ?? product.basePrice;
-    const res = addItem(
-      {
-        restaurantId: restaurant.id,
-        restaurantSlug: restaurant.slug,
-        branchId: branch.id,
-        tableId: table?.id,
-      },
-      {
-        restaurantId: restaurant.id,
-        productId: product.id,
-        productName: product.name,
-        productImage: product.imageUrl,
-        unitBasePrice: effectivePrice,
-        addons: [],
-        unitTotalPrice: effectivePrice,
-        quantity: 1,
-        totalPrice: effectivePrice,
-      }
-    );
-
-    if (res === 'added') {
-      pushToast({
-        type: 'success',
-        title: dict.product.addedSuccess,
-        description: tText(product.name, locale),
-      });
-    }
-  };
-
   if (isLoading) {
     return (
       <div className="space-y-6">
         <RestaurantHeroInfo
           restaurant={restaurant}
-          branch={branch}
-          table={table}
         />
         <MenuSkeletonGrid />
       </div>
@@ -150,59 +88,45 @@ export function MenuPageView({
   }
 
   const isSearching = searchQuery.trim().length > 0;
+  const activeCategory = menu.categories.find((category) => category.id === activeCategoryId);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7 sm:space-y-9">
       <RestaurantHeroInfo
         restaurant={restaurant}
-        branch={branch}
-        table={table}
       />
 
-      <SearchBar
-        value={searchQuery}
-        onChange={handleSearchChange}
-        resultsCount={isSearching ? filteredProducts.length : undefined}
-      />
+      {restaurant.loyaltyEnabled && <LoyaltySummary restaurant={restaurant} />}
 
-      <CategoryNavigation
-        categories={menu.categories}
-        activeCategoryId={activeCategoryId}
-        onSelect={handleCategorySelect}
-      />
-
-      {!isSearching && activeCategoryId === 'all' && (
-        <>
-          <OffersCarousel
-            offers={menu.offers}
-            restaurant={restaurant}
-            sessionQuery={sessionQuery}
+      <section className="space-y-5">
+        <div className="space-y-4">
+          <SearchBar
+            value={searchQuery}
+            onChange={handleSearchChange}
+            resultsCount={isSearching ? filteredProducts.length : undefined}
           />
-          <FeaturedProducts
-            title={dict.menu.featuredTitle}
-            products={menu.featuredProducts}
-            restaurant={restaurant}
-            sessionQuery={sessionQuery}
-            onQuickSelect={handleQuickSelect}
+          <CategoryNavigation
+            categories={menu.categories}
+            activeCategoryId={activeCategoryId}
+            onSelect={handleCategorySelect}
           />
-        </>
-      )}
+        </div>
 
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-[var(--brand-text)]">
-            {isSearching
-              ? dict.menu.searchResults
-              : activeCategoryId === 'all'
-                ? dict.menu.bestsellersTitle
-                : tText(
-                    menu.categories.find((c) => c.id === activeCategoryId)?.name,
-                    locale
-                  )}
-          </h2>
-          <span className="text-xs font-mono-num text-[var(--brand-text-muted)]">
-            {dict.menu.showingCount} {paginatedProducts.length} /{' '}
-            {filteredProducts.length}
+        <div className="flex items-end justify-between gap-3 border-b border-[var(--brand-border)] pb-3">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
+              {locale === 'ar' ? 'قائمة الطعام' : 'The menu'}
+            </p>
+            <h2 className="mt-1 text-xl font-extrabold text-[var(--brand-text)] sm:text-2xl">
+              {isSearching
+                ? dict.menu.searchResults
+                : activeCategoryId === 'all'
+                  ? (locale === 'ar' ? 'أطباقنا' : 'All dishes')
+                  : tText(activeCategory?.name, locale)}
+            </h2>
+          </div>
+          <span className="pb-1 text-xs tabular-nums text-[var(--brand-text-muted)]">
+            {filteredProducts.length} {locale === 'ar' ? 'صنف' : 'items'}
           </span>
         </div>
 
@@ -226,50 +150,58 @@ export function MenuPageView({
                 : dict.menu.emptyCategoryDesc
             }
             action={
-              <Button
-                variant="outline"
+              <button
+                type="button"
                 onClick={() => {
                   setSearchQuery('');
                   setActiveCategoryId('all');
                 }}
+                className="min-h-10 rounded-md border border-[var(--brand-border)] px-4 text-sm font-semibold text-[var(--brand-text)]"
               >
-                {isSearching
-                  ? dict.menu.clearSearch
-                  : dict.menu.allCategories}
-              </Button>
+                {isSearching ? dict.menu.clearSearch : dict.menu.allCategories}
+              </button>
             }
           />
         ) : (
-          <>
-            <ProductGrid
-              products={paginatedProducts}
-              restaurant={restaurant}
-              sessionQuery={sessionQuery}
-              onQuickSelect={handleQuickSelect}
-            />
-
-            {visibleCount < filteredProducts.length && (
-              <div className="flex justify-center pt-2">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                >
-                  {dict.menu.loadMore}
-                </Button>
-              </div>
-            )}
-          </>
+          <ProductGrid
+            products={filteredProducts}
+            restaurant={restaurant}
+            onSelect={setModalProduct}
+          />
         )}
       </section>
 
-      <ProductDetailsModal
-        product={modalProduct}
-        restaurant={restaurant}
-        branchId={branch.id}
-        tableId={table?.id}
+      <Modal
+        isOpen={Boolean(modalProduct)}
         onClose={() => setModalProduct(null)}
-      />
+        title={modalProduct ? tText(modalProduct.name, locale) : undefined}
+        closeAriaLabel={dict.common.close}
+        size="md"
+      >
+        {modalProduct && (
+          <div className="min-w-0 space-y-4">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[var(--brand-surface-soft)]">
+              <Image
+                src={modalProduct.imageUrl}
+                alt={tText(modalProduct.name, locale)}
+                fill
+                sizes="(max-width: 640px) 100vw, 560px"
+                className="object-cover"
+              />
+            </div>
+            <p className="break-words text-sm leading-7 text-[var(--brand-text-muted)]">
+              {tText(modalProduct.shortDescription, locale)}
+            </p>
+            <p className="text-lg font-extrabold tabular-nums text-[var(--brand-text)]">
+              {formatCurrency(
+                modalProduct.discountPrice ?? modalProduct.basePrice,
+                restaurant.currencySymbol,
+                locale
+              )}
+            </p>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

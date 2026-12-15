@@ -59,7 +59,7 @@ function ProductPageContent({
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
+    <div className="mx-auto min-w-0 max-w-2xl space-y-4">
       <Link
         href={menuUrl}
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-text-muted)] hover:text-[var(--brand-text)]"
@@ -68,7 +68,7 @@ function ProductPageContent({
         <span>{dict.common.backToMenu}</span>
       </Link>
 
-      <div className="rounded-3xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 sm:p-7 shadow-sm">
+      <div className="min-w-0 rounded-3xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4 shadow-sm sm:p-7">
         <ProductCustomization
           product={product}
           restaurant={restaurant}

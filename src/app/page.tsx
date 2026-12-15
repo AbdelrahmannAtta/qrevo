@@ -1,5 +1,7 @@
-import { GatewayView } from '@/components/gateway/GatewayView';
+import { redirect } from 'next/navigation';
 
 export default function HomePage() {
-  return <GatewayView />;
+  redirect(
+    '/restaurant/saffron-house/menu?branch=zamalek&table=t-04&token=qr-sh-zmk-04'
+  );
 }

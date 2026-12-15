@@ -5,17 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { useRestaurantEntry } from '@/hooks/useRestaurantEntry';
 import type { Branch, Restaurant, Table } from '@/types';
 import { RestaurantThemeProvider } from './RestaurantThemeProvider';
-import { CustomerHeader } from './CustomerHeader';
-import {
-  DesktopFloatingCartButton,
-  MobileBottomNavigation,
-} from './MobileBottomNavigation';
-import { RestaurantFooter } from './RestaurantFooter';
 import { QrEntryScreen } from '@/components/entry/QrEntryScreen';
-import { CartDrawer } from '@/components/cart/CartDrawer';
-import { CartConflictModal } from '@/components/cart/CartConflictModal';
-import { NotificationsDrawer } from '@/components/account/NotificationsDrawer';
-import { TableActionsSheet } from '@/components/services/TableActionsSheet';
 
 export interface RestaurantContextValue {
   restaurant: Restaurant;
@@ -38,8 +28,6 @@ export function RestaurantShell({
   const branchId = searchParams.get('branch') || undefined;
   const tableId = searchParams.get('table') || undefined;
   const token = searchParams.get('token') || undefined;
-
-  const [isServicesOpen, setIsServicesOpen] = React.useState(false);
 
   const { data, isLoading, isError, refetch } = useRestaurantEntry({
     restaurantSlug,
@@ -79,15 +67,7 @@ export function RestaurantShell({
 
   return (
     <RestaurantThemeProvider theme={data.restaurant.theme}>
-      <CustomerHeader
-        restaurant={data.restaurant}
-        branch={data.branch}
-        table={data.table ?? null}
-        sessionQuery={sessionQuery}
-        onOpenServices={() => setIsServicesOpen(true)}
-      />
-
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 py-5 sm:py-7 pb-32 md:pb-12">
+      <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 overflow-x-clip px-4 pb-12 pt-4 sm:px-6 sm:pt-7">
         {children({
           restaurant: data.restaurant,
           branch: data.branch,
@@ -97,33 +77,6 @@ export function RestaurantShell({
           sessionQuery,
         })}
       </main>
-
-      <RestaurantFooter restaurant={data.restaurant} branch={data.branch} />
-
-      <MobileBottomNavigation
-        restaurant={data.restaurant}
-        sessionQuery={sessionQuery}
-      />
-      <DesktopFloatingCartButton restaurant={data.restaurant} />
-
-      <CartDrawer
-        restaurant={data.restaurant}
-        branchId={data.branch.id}
-        tableId={data.table?.id}
-        sessionQuery={sessionQuery}
-      />
-      <CartConflictModal />
-      <NotificationsDrawer
-        restaurant={data.restaurant}
-        sessionQuery={sessionQuery}
-      />
-      <TableActionsSheet
-        isOpen={isServicesOpen}
-        onClose={() => setIsServicesOpen(false)}
-        restaurant={data.restaurant}
-        branch={data.branch}
-        table={data.table ?? null}
-      />
     </RestaurantThemeProvider>
   );
 }

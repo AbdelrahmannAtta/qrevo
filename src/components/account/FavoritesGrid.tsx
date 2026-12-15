@@ -69,8 +69,7 @@ export function FavoritesGrid({
       <ProductGrid
         products={favProducts}
         restaurant={restaurant}
-        sessionQuery={sessionQuery}
-        onQuickSelect={setSelectedProduct}
+        onSelect={setSelectedProduct}
       />
       <ProductDetailsModal
         product={selectedProduct}

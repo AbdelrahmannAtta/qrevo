@@ -6,25 +6,22 @@ import { ProductCard } from './ProductCard';
 interface ProductGridProps {
   products: Product[];
   restaurant: Restaurant;
-  sessionQuery: { branchId?: string; tableId?: string; token?: string };
-  onQuickSelect: (product: Product) => void;
+  onSelect: (product: Product) => void;
 }
 
 export function ProductGrid({
   products,
   restaurant,
-  sessionQuery,
-  onQuickSelect,
+  onSelect,
 }: ProductGridProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-9 lg:grid-cols-4">
       {products.map((product) => (
         <ProductCard
           key={product.id}
           product={product}
           restaurant={restaurant}
-          sessionQuery={sessionQuery}
-          onQuickSelect={onQuickSelect}
+          onSelect={onSelect}
         />
       ))}
     </div>

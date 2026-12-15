@@ -5,6 +5,7 @@
 }
 
 :root {
+  color-scheme: light;
   --brand-primary: #C2512D;
   --brand-primary-hover: #A64020;
   --brand-primary-soft: #FDF1EC;
@@ -25,6 +26,24 @@
   --brand-warning-soft: #FFFBEB;
   --brand-error: #DC2626;
   --brand-error-soft: #FEF2F2;
+}
+
+html.dark {
+  color-scheme: dark;
+  --brand-primary: #F2B85B;
+  --brand-primary-hover: #D99A36;
+  --brand-primary-soft: rgba(242, 184, 91, 0.16);
+  --brand-on-primary: #20170B;
+  --brand-secondary: #71512A;
+  --brand-accent: #FFD17F;
+  --brand-bg: #0B0A09;
+  --brand-surface: #171513;
+  --brand-surface-soft: #211E1A;
+  --brand-text: #F7F1E8;
+  --brand-text-muted: #C3B9AA;
+  --brand-text-subtle: #918678;
+  --brand-border: #393127;
+  --brand-border-strong: #514532;
 }
 
 @layer base {
